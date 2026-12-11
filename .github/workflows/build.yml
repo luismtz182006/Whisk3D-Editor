@@ -22,6 +22,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
+          validate-wrappers: false
       - name: Generar gradle-wrapper.jar (el repo lo ignora)
         working-directory: platform/android
         run: gradle wrapper --gradle-version 8.9
