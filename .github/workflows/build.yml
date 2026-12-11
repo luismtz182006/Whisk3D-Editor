@@ -1,9 +1,10 @@
-name: Build Whisk3D Android APK
+name: Build Whisk3D Android APK (32 bits)
 on:
   workflow_dispatch:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -12,13 +13,21 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
-      - run: grep -n -i "abi" platform/android/app/build.gradle || true
-      - working-directory: platform/android
+      - name: Preparar SDK y NDK (ya vienen en el runner)
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "NDK=$ANDROID_NDK_LATEST_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" || true
+      - name: Compilar (solo armeabi-v7a = 32 bits)
+        env:
+          JAVA_HOME: ${{ env.JAVA_HOME_17_X64 }}
+        run: |
+          export ANDROID_NDK="$ANDROID_NDK_LATEST_HOME"
+          chmod +x platform/android/build_android.sh platform/android/gradlew
+          platform/android/build_android.sh arm32
       - uses: actions/upload-artifact@v4
         with:
-          name: whisk3d-apk
-          path: platform/android/**/build/outputs/apk/**/*.apk
+          name: whisk3d-apk-32bits
+          path: platform/android/app/distribution/android/app/outputs/apk/debug/*.apk
+          if-no-files-found: error
