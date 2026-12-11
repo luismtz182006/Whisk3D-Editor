@@ -1,0 +1,41 @@
+name: Build Whisk3D Windows x64
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Configurar (x64, sin Vulkan, runtime C++ incluido en el exe)
+        shell: bash
+        run: |
+          set +e
+          cmake -S . -B platform/windows/build -A x64 -DW3D_VULKAN=OFF -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DCMAKE_INSTALL_SYSTEM_RUNTIME_LIBS_SKIP=TRUE 2>&1 | tee build.log
+          code=${PIPESTATUS[0]}
+          if [ "$code" != "0" ]; then
+            msg=$( (grep -n -E 'CMake Error|error|Error' build.log | head -25; echo ----; tail -n 12 build.log) | cut -c1-300 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=Log de configuracion::$msg"
+          fi
+          exit $code
+      - name: Compilar Release
+        shell: bash
+        run: |
+          set +e
+          cmake --build platform/windows/build --config Release --parallel 2>&1 | tee build2.log
+          code=${PIPESTATUS[0]}
+          if [ "$code" != "0" ]; then
+            msg=$( (grep -n -E 'error|Error|FAILED|fatal' build2.log | head -25; echo ----; tail -n 12 build2.log) | cut -c1-300 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=Log de compilacion::$msg"
+          fi
+          exit $code
+      - name: Ver qué quedó en Release
+        shell: bash
+        run: ls -la platform/windows/build/Release | head -50
+      - uses: actions/upload-artifact@v4
+        with:
+          name: whisk3d-windows-x64
+          path: platform/windows/build/Release/
+          if-no-files-found: error
