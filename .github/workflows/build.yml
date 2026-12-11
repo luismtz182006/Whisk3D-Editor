@@ -19,6 +19,12 @@ jobs:
           echo "NDK=$ANDROID_NDK_LATEST_HOME"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" || true
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - name: Generar gradle-wrapper.jar (el repo lo ignora)
+        working-directory: platform/android
+        run: gradle wrapper --gradle-version 8.9
       - name: Compilar (solo armeabi-v7a = 32 bits)
         env:
           JAVA_HOME: ${{ env.JAVA_HOME_17_X64 }}
