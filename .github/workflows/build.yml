@@ -25,7 +25,14 @@ jobs:
         run: |
           export ANDROID_NDK="$ANDROID_NDK_LATEST_HOME"
           chmod +x platform/android/build_android.sh platform/android/gradlew
-          platform/android/build_android.sh arm32
+          set +e
+          platform/android/build_android.sh arm32 2>&1 | tee build.log
+          code=${PIPESTATUS[0]}
+          if [ "$code" != "0" ]; then
+            msg=$(tail -n 60 build.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=Log de compilacion::$msg"
+          fi
+          exit $code
       - uses: actions/upload-artifact@v4
         with:
           name: whisk3d-apk-32bits
