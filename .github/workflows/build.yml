@@ -29,7 +29,7 @@ jobs:
           platform/android/build_android.sh arm32 2>&1 | tee build.log
           code=${PIPESTATUS[0]}
           if [ "$code" != "0" ]; then
-            msg=$(tail -n 60 build.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            msg=$( { grep -n -i -E ' error|error:|\*\*\*|undefined reference|fatal|killed|cannot|No such file|FAILED|What went wrong' build.log | grep -v -i 'warning' | head -n 25; echo '--- ultimas lineas ---'; tail -n 12 build.log; } | cut -c1-260 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
             echo "::error title=Log de compilacion::$msg"
           fi
           exit $code
