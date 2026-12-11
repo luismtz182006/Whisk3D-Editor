@@ -1,0 +1,41 @@
+name: Build Whisk3D Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Clonar repo con submódulos
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Instalar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Instalar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Ver qué ABIs tiene configurados el build.gradle
+        run: grep -n -i "abi" platform/android/app/build.gradle || echo "No se encontró 'abi' en build.gradle"
+
+      - name: Compilar APK debug
+        working-directory: platform/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+
+      - name: Subir APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: whisk3d-android-apk
+          path: platform/android/**/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          
