@@ -18,12 +18,12 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME"
           echo "NDK=$ANDROID_NDK_LATEST_HOME"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" || true
       - name: Compilar (solo armeabi-v7a = 32 bits)
         env:
           JAVA_HOME: ${{ env.JAVA_HOME_17_X64 }}
         run: |
-          export ANDROID_NDK="$ANDROID_NDK_LATEST_HOME"
+          export ANDROID_NDK="$ANDROID_HOME/ndk/27.2.12479018"
           chmod +x platform/android/build_android.sh platform/android/gradlew
           set +e
           platform/android/build_android.sh arm32 2>&1 | tee build.log
