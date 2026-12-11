@@ -1,0 +1,24 @@
+name: Build Whisk3D Android APK
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - run: grep -n -i "abi" platform/android/app/build.gradle || true
+      - working-directory: platform/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: whisk3d-apk
+          path: platform/android/**/build/outputs/apk/**/*.apk
